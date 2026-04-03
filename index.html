@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VENOMOUSLY</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;800;900&family=Barlow:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --white: #ffffff;
+      --black: #000000;
+      --mid:   #999999;
+      --light: #dddddd;
+      --border: #e0e0e0;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--white);
+      color: var(--black);
+      font-family: 'Barlow Condensed', sans-serif;
+      cursor: crosshair;
+      overflow-x: hidden;
+    }
+
+    /* CURSOR */
+    .cursor {
+      position: fixed;
+      width: 5px; height: 5px;
+      background: var(--black);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10000;
+      transition: transform 0.15s ease;
+    }
+    .cursor.big { transform: scale(5); }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 200;
+      background: var(--white);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 48px;
+      height: 56px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      font-size: 15px;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--black);
+      text-decoration: none;
+    }
+
+    .nav-links { display: flex; gap: 40px; list-style: none; }
+
+    .nav-links a {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 400;
+      font-size: 12px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--mid);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--black); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      padding: 56px 48px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-ghost {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      font-size: clamp(160px, 28vw, 420px);
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(0,0,0,0.04);
+      white-space: nowrap;
+      user-select: none;
+      pointer-events: none;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+    }
+
+    .hero-tag {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 400;
+      font-size: 11px;
+      letter-spacing: 0.45em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-bottom: 20px;
+      animation: fadeUp 0.9s ease forwards;
+      opacity: 0;
+    }
+
+    .hero-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      font-size: clamp(88px, 16vw, 220px);
+      line-height: 0.86;
+      letter-spacing: -0.025em;
+      text-transform: uppercase;
+      animation: fadeUp 0.9s ease 0.15s forwards;
+      opacity: 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-title .stroke {
+      -webkit-text-stroke: 2px var(--black);
+      color: transparent;
+    }
+
+    .hero-desc {
+      margin-top: 44px;
+      font-family: 'Barlow', sans-serif;
+      font-weight: 300;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      color: var(--mid);
+      line-height: 1.9;
+      max-width: 280px;
+      animation: fadeUp 0.9s ease 0.3s forwards;
+      opacity: 0;
+    }
+
+    .hero-corner {
+      position: absolute;
+      bottom: 44px; right: 48px;
+      text-align: right;
+      animation: fadeUp 0.9s ease 0.5s forwards;
+      opacity: 0;
+    }
+
+    .hero-corner-line {
+      width: 1px; height: 60px;
+      background: rgba(0,0,0,0.15);
+      margin-left: auto;
+      margin-bottom: 16px;
+      animation: lineGrow 1.2s ease 0.8s forwards;
+      transform: scaleY(0);
+      transform-origin: top;
+    }
+
+    .hero-corner span {
+      display: block;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--mid);
+    }
+
+    /* TICKER */
+    .ticker {
+      overflow: hidden;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
+    }
+
+    .ticker-track {
+      display: flex;
+      animation: ticker 22s linear infinite;
+      white-space: nowrap;
+    }
+
+    .ticker-item {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.55em;
+      text-transform: uppercase;
+      color: var(--light);
+      padding: 0 56px;
+    }
+    .ticker-item.dark { color: var(--black); }
+
+    /* SECTIONS */
+    .section {
+      padding: 110px 48px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 400;
+      font-size: 10px;
+      letter-spacing: 0.55em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-bottom: 64px;
+    }
+
+    .about-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    .about-headline {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      font-size: clamp(52px, 7vw, 96px);
+      line-height: 0.88;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+
+    .about-headline .stroke {
+      -webkit-text-stroke: 1.5px var(--black);
+      color: transparent;
+    }
+
+    .about-body {
+      font-family: 'Barlow', sans-serif;
+      font-weight: 300;
+      font-size: 14px;
+      line-height: 2;
+      color: #555;
+      padding-top: 8px;
+    }
+
+    .stats {
+      margin-top: 64px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .stat {
+      padding: 28px 0;
+      border-top: 1px solid var(--border);
+    }
+    .stat:nth-child(odd) { border-right: 1px solid var(--border); padding-right: 32px; }
+    .stat:nth-child(even) { padding-left: 32px; }
+
+    .stat-n {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      font-size: 52px;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-l {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 400;
+      font-size: 10px;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-top: 6px;
+    }
+
+    /* CONNECT */
+    .connect-section { padding: 110px 48px 130px; }
+
+    .links-row {
+      margin-top: 60px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-left: 1px solid var(--border);
+    }
+
+    .link-card {
+      position: relative;
+      padding: 52px 40px 44px;
+      border-right: 1px solid var(--border);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--black);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 240px;
+      background: var(--white);
+    }
+
+    .link-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--black);
+      transform: scaleY(0);
+      transform-origin: bottom;
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .link-card:hover::after { transform: scaleY(1); }
+
+    .link-card:hover .lp,
+    .link-card:hover .ln,
+    .link-card:hover .la { color: var(--white); }
+
+    .lp {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 400;
+      font-size: 10px;
+      letter-spacing: 0.45em;
+      text-transform: uppercase;
+      color: var(--mid);
+      position: relative; z-index: 2;
+      transition: color 0.3s;
+    }
+
+    .ln {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      font-size: 52px;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      position: relative; z-index: 2;
+      transition: color 0.3s;
+      margin-top: auto;
+      padding-top: 32px;
+    }
+
+    .la {
+      font-size: 26px;
+      position: relative; z-index: 2;
+      transition: color 0.3s, transform 0.3s;
+      color: var(--mid);
+      align-self: flex-end;
+      margin-top: 10px;
+      font-weight: 300;
+    }
+
+    .link-card:hover .la {
+      transform: translate(4px, -4px);
+      color: var(--white);
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 32px 48px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .foot-logo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+    }
+
+    .foot-copy {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 400;
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--mid);
+    }
+
+    /* KEYFRAMES */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes lineGrow {
+      from { transform: scaleY(0); }
+      to   { transform: scaleY(1); }
+    }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      nav { padding: 0 24px; }
+      .nav-links { display: none; }
+      .hero { padding: 56px 24px 0; }
+      .section, .connect-section { padding: 80px 24px; }
+      .about-layout { grid-template-columns: 1fr; gap: 48px; }
+      .links-row { grid-template-columns: 1fr; border-left: none; }
+      .link-card { border-left: 1px solid var(--border); }
+      footer { padding: 28px 24px; flex-direction: column; gap: 12px; text-align: center; }
+      .hero-corner { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+
+  <nav>
+    <a href="#" class="nav-logo">Venomously</a>
+    <ul class="nav-links">
+      <li><a href="#about">Artist</a></li>
+      <li><a href="#connect">Connect</a></li>
+    </ul>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-ghost">VENOM</div>
+    <p class="hero-tag">Rap &nbsp;·&nbsp; Music &nbsp;·&nbsp; Art</p>
+    <h1 class="hero-title">
+      <span>VENOM</span>
+      <span class="stroke">OUSLY</span>
+    </h1>
+    <p class="hero-desc">
+      Sound rooted in instinct.<br>
+      Words sharp as venom.<br>
+      Every bar, a statement.
+    </p>
+    <div class="hero-corner">
+      <div class="hero-corner-line"></div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <div class="ticker">
+    <div class="ticker-track">
+      <span class="ticker-item dark">VENOMOUSLY</span>
+      <span class="ticker-item">—</span>
+      <span class="ticker-item dark">VENOM</span>
+      <span class="ticker-item">—</span>
+      <span class="ticker-item dark">YOUTUBE</span>
+      <span class="ticker-item">—</span>
+      <span class="ticker-item dark">SOUNDCLOUD</span>
+      <span class="ticker-item">—</span>
+      <span class="ticker-item dark">RAP</span>
+      <span class="ticker-item">—</span>
+      <span class="ticker-item dark">MUSIC</span>
+      <span class="ticker-item">—</span>
+      <span class="ticker-item dark">VENOMOUSLY</span>
+      <span class="ticker-item">—</span>
+      <span class="ticker-item dark">VENOM</span>
+      <span class="ticker-item">—</span>
+      <span class="ticker-item dark">YOUTUBE</span>
+      <span class="ticker-item">—</span>
+      <span class="ticker-item dark">SOUNDCLOUD</span>
+      <span class="ticker-item">—</span>
+      <span class="ticker-item dark">RAP</span>
+      <span class="ticker-item">—</span>
+      <span class="ticker-item dark">MUSIC</span>
+      <span class="ticker-item">—</span>
+    </div>
+  </div>
+
+  <section class="section" id="about">
+    <p class="label">001 — Artist</p>
+    <div class="about-layout">
+      <div>
+        <h2 class="about-headline">
+          <span>THE</span><br>
+          <span class="stroke">ART</span><br>
+          <span>OF</span><br>
+          <span class="stroke">POISON</span>
+        </h2>
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-n">∞</div>
+            <div class="stat-l">Tracks</div>
+          </div>
+          <div class="stat">
+            <div class="stat-n">01</div>
+            <div class="stat-l">Vision</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="about-body">
+          Venomously is a rapper carving out sonic territory at the intersection of raw lyricism and cold minimalism. Every bar is engineered with precision — no filler, no noise.
+          <br/><br/>
+          The music lives in the space between silence and impact. Influenced by the streets, shaped by instinct, released to those who listen closely.
+          <br/><br/>
+          Pure craft. Pure sound.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="connect-section" id="connect">
+    <p class="label">002 — Connect</p>
+    <div class="links-row">
+      <a class="link-card" href="https://youtube.com/@venomously54?si=r9TcZzS8SvmP59UI" target="_blank" rel="noopener">
+        <span class="lp">YouTube</span>
+        <span class="ln">Watch</span>
+        <span class="la">↗</span>
+      </a>
+      <a class="link-card" href="https://on.soundcloud.com/WLSCG30fQ4UdSSeN7s" target="_blank" rel="noopener">
+        <span class="lp">SoundCloud</span>
+        <span class="ln">Listen</span>
+        <span class="la">↗</span>
+      </a>
+      <a class="link-card" href="https://x.com/vxnomxxxx" target="_blank" rel="noopener">
+        <span class="lp">X / Twitter</span>
+        <span class="ln">Follow</span>
+        <span class="la">↗</span>
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    <span class="foot-logo">Venomously</span>
+    <span class="foot-copy">© 2025 — All rights reserved</span>
+  </footer>
+
+  <script>
+    const cur = document.getElementById('cursor');
+    document.addEventListener('mousemove', e => {
+      cur.style.left = e.clientX - 2.5 + 'px';
+      cur.style.top  = e.clientY - 2.5 + 'px';
+    });
+    document.querySelectorAll('a').forEach(el => {
+      el.addEventListener('mouseenter', () => cur.classList.add('big'));
+      el.addEventListener('mouseleave', () => cur.classList.remove('big'));
+    });
+
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.style.opacity = '1';
+          e.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.link-card, .stat, .about-body').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(18px)';
+      el.style.transition = 'opacity 0.65s ease, transform 0.65s ease';
+      io.observe(el);
+    });
+  </script>
+</body>
+</html>
